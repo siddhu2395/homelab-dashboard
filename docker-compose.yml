@@ -1,0 +1,9 @@
+services:
+  dashboard:
+    image: nginx:alpine
+    container_name: dashboard
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
