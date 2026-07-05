@@ -308,12 +308,19 @@
   }
 
   // Optional real photo: drop a file at assets/house.jpg to replace the illustration.
-  const photo = document.getElementById('housePhoto');
-  photo.addEventListener('load', () => {
-    photo.hidden = false;
-    document.getElementById('houseArt').style.display = 'none';
-  });
-  photo.src = 'assets/house.jpg'; // 404s silently if absent; illustration stays
+  // Probe with a detached Image and only swap once it has verifiably decoded, so a
+  // missing/broken file can never hide the illustration or leave a broken-image box.
+  {
+    const probe = new Image();
+    probe.onload = () => {
+      if (!probe.naturalWidth) return;
+      const photo = document.getElementById('housePhoto');
+      photo.src = probe.src;
+      photo.hidden = false;
+      document.getElementById('houseArt').style.display = 'none';
+    };
+    probe.src = 'assets/house.jpg'; // 404s silently if absent; illustration stays
+  }
 
   // ---------- Boot ----------
   render();
