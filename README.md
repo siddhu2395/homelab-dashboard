@@ -8,11 +8,16 @@ reachability status.
 
 - **Weather** — current conditions + 7-day forecast for Frederick, MD 21702 via
   [Open-Meteo](https://open-meteo.com/) (free, no API key). Refreshes every 30 minutes.
-- **House hero** — illustrated render of the 241 Edwin Rd townhome row (3-story units,
-  front-load garages, stone bases, dormers, a "241" plaque on the end unit) with pointer
-  tilt and scroll parallax. Drop a real photo at `site/assets/house.jpg` and it
-  automatically replaces the illustration; the photo is gitignored so it never leaves
-  your network.
+- **House hero** — dashboard clock (time + date) above an illustrated render of the
+  241 Edwin Rd townhome row. 241 is the first unit on the street and gets its own
+  character: warm lit windows, bay window, red front door, stone base, porch light,
+  flag, planter, and a "241" plaque. Pointer tilt and scroll parallax included. Drop a
+  real photo at `site/assets/house.jpg` and it automatically replaces the illustration;
+  the photo is gitignored so it never leaves your network.
+- **Cameras** — embeds the Home Assistant security-cameras dashboard
+  (`https://homeassistant.sidwalalabs.uk/security-cameras/0`) in an iframe. Requires
+  being signed in to HA in that browser and `use_x_frame_options: false` under `http:`
+  in HA's configuration.yaml (restart HA after adding it).
 - **Live weather theme** — the hero matches current conditions *and* time of day:
   animated rain and snow (canvas particles), drifting clouds, fog banks, lightning
   flashes for thunderstorms, a sun glow on clear days, and matching sky palettes for

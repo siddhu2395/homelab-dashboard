@@ -264,10 +264,16 @@
 
   // ---------- Clock ----------
   function tick() {
-    document.getElementById('clock').textContent =
-      new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const now = new Date();
+    const t = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    document.getElementById('clock').textContent = t;
+    const [hm, ap] = t.split(' ');
+    document.getElementById('heroClock').innerHTML =
+      `${hm}<span class="ampm">${ap || ''}</span>`;
+    document.getElementById('heroDate').textContent =
+      now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }
-  tick(); setInterval(tick, 15000);
+  tick(); setInterval(tick, 5000);
 
   // ==================== Page motion ====================
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
