@@ -8,11 +8,17 @@ reachability status.
 
 - **Weather** — current conditions + 7-day forecast for Frederick, MD 21702 via
   [Open-Meteo](https://open-meteo.com/) (free, no API key). Refreshes every 30 minutes.
-- **House hero** — 3D-style illustrated render with pointer tilt and scroll parallax.
-  The hero sky shifts with the time of day (morning / day / evening / night).
-  Drop a real photo at `site/assets/house.jpg` (e.g., a screenshot from Google Maps 3D
-  view) and it automatically replaces the illustration. The photo is gitignored so it
-  never leaves your network.
+- **House hero** — illustrated render of the 241 Edwin Rd townhome row (3-story units,
+  front-load garages, stone bases, dormers, a "241" plaque on the end unit) with pointer
+  tilt and scroll parallax. Drop a real photo at `site/assets/house.jpg` and it
+  automatically replaces the illustration; the photo is gitignored so it never leaves
+  your network.
+- **Live weather theme** — the hero matches current conditions *and* time of day:
+  animated rain and snow (canvas particles), drifting clouds, fog banks, lightning
+  flashes for thunderstorms, a sun glow on clear days, and matching sky palettes for
+  morning / day / evening / night. Preview any theme with a URL param:
+  `?wx=clear|partly|cloudy|fog|drizzle|rain|snow|storm`. All motion respects
+  `prefers-reduced-motion`.
 - **Services** — grouped cards with status probing (browser `no-cors` reachability),
   search (`/` to focus), add/edit/delete, export/import JSON, reset to defaults.
   Config lives in the browser's localStorage under the key `sidwala-homelab-v2`, the

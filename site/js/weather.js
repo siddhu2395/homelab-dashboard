@@ -1,4 +1,6 @@
-/* Weather — 7-day forecast for Frederick, MD (21702) via Open-Meteo (no API key). */
+/* Weather — 7-day forecast for Frederick, MD (21702) via Open-Meteo (no API key),
+   plus a live weather theme for the hero: sky palette, clouds, rain/snow/fog/lightning.
+   Preview any theme with ?wx=clear|partly|cloudy|fog|drizzle|rain|snow|storm */
 (() => {
   'use strict';
 
@@ -11,20 +13,35 @@
     '&temperature_unit=fahrenheit&wind_speed_unit=mph' +
     '&timezone=America%2FNew_York&forecast_days=7';
 
+  const KINDS = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
+  const OVERRIDE = new URLSearchParams(location.search).get('wx');
+
+  // ---- WMO weather code -> theme kind ----
+  function kindFor(code) {
+    if (code === 0 || code === 1) return 'clear';
+    if (code === 2) return 'partly';
+    if (code === 3) return 'cloudy';
+    if (code === 45 || code === 48) return 'fog';
+    if (code >= 51 && code <= 57) return 'drizzle';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 95) return 'storm';
+    return 'cloudy';
+  }
+
   // ---- WMO weather codes -> { label, icon } ----
   function describe(code, isDay = 1) {
-    if (code === 0) return { label: 'Clear', icon: isDay ? 'sun' : 'moon' };
-    if (code === 1) return { label: 'Mostly clear', icon: isDay ? 'sun' : 'moon' };
-    if (code === 2) return { label: 'Partly cloudy', icon: 'partly' };
-    if (code === 3) return { label: 'Overcast', icon: 'cloud' };
-    if (code === 45 || code === 48) return { label: 'Fog', icon: 'fog' };
-    if (code >= 51 && code <= 57) return { label: 'Drizzle', icon: 'drizzle' };
-    if ((code >= 61 && code <= 67) || code === 80 || code === 81 || code === 82)
-      return { label: 'Rain', icon: 'rain' };
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-      return { label: 'Snow', icon: 'snow' };
-    if (code >= 95) return { label: 'Thunderstorms', icon: 'storm' };
-    return { label: '—', icon: 'cloud' };
+    const k = kindFor(code);
+    const labels = {
+      clear: code === 1 ? 'Mostly clear' : 'Clear', partly: 'Partly cloudy',
+      cloudy: 'Overcast', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain',
+      snow: 'Snow', storm: 'Thunderstorms',
+    };
+    const icons = {
+      clear: isDay ? 'sun' : 'moon', partly: 'partly', cloudy: 'cloud', fog: 'fog',
+      drizzle: 'drizzle', rain: 'rain', snow: 'snow', storm: 'storm',
+    };
+    return { label: labels[k], icon: icons[k] };
   }
 
   // ---- Inline SVG icon set ----
@@ -110,19 +127,124 @@
     $('forecast').innerHTML = cards.join('');
   }
 
-  // Sky gradient + night mode based on local time of day.
-  function paintSky() {
+  // ==================== Weather theme ====================
+  let wxKind = OVERRIDE && KINDS.includes(OVERRIDE) ? OVERRIDE : 'clear';
+
+  function phase() {
     const h = new Date().getHours();
-    const sky = $('heroSky');
-    sky.classList.remove('sky-morning', 'sky-evening', 'sky-night');
-    document.querySelector('.hero').classList.remove('night');
-    if (h >= 5 && h < 10) sky.classList.add('sky-morning');
-    else if (h >= 17 && h < 20) sky.classList.add('sky-evening');
-    else if (h >= 20 || h < 5) {
-      sky.classList.add('sky-night');
-      document.querySelector('.hero').classList.add('night');
-    }
+    if (h >= 5 && h < 10) return 'morning';
+    if (h >= 10 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'evening';
+    return 'night';
   }
+
+  function skyClass(kind, ph) {
+    const night = ph === 'night';
+    if (kind === 'clear' || kind === 'partly') {
+      if (night) return 'sky-night';
+      if (kind === 'partly') return 'sky-partly-day';
+      if (ph === 'morning') return 'sky-morning';
+      if (ph === 'evening') return 'sky-evening';
+      return '';
+    }
+    const base = kind === 'drizzle' ? 'rain' : kind;
+    return `sky-${base}-${night ? 'night' : 'day'}`;
+  }
+
+  function updateTheme() {
+    const ph = phase();
+    const night = ph === 'night';
+    document.body.dataset.weather = wxKind;
+    $('heroSky').className = ('hero-sky ' + skyClass(wxKind, ph)).trim();
+    const hero = document.querySelector('.hero');
+    hero.classList.toggle('night', night); // dims the render, hides the sun
+    // light text whenever the sky is dark
+    hero.classList.toggle('lite', night || ['storm', 'rain', 'drizzle'].includes(wxKind));
+    FX.set(wxKind);
+  }
+
+  // ---- Canvas particles: rain, snow, lightning ----
+  const FX = (() => {
+    const canvas = $('fx'), flash = $('flash');
+    const ctx = canvas.getContext('2d');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let parts = [], mode = 'clear', raf = 0, boltTimer = 0, W = 0, H = 0;
+
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.width = canvas.offsetWidth * dpr;
+      H = canvas.height = canvas.offsetHeight * dpr;
+    }
+
+    function spawn() {
+      parts = [];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (mode === 'rain' || mode === 'drizzle' || mode === 'storm') {
+        const n = mode === 'drizzle' ? 70 : mode === 'storm' ? 210 : 140;
+        const slow = mode === 'drizzle' ? 0.55 : 1;
+        for (let i = 0; i < n; i++) parts.push({
+          x: Math.random() * W, y: Math.random() * H,
+          l: (10 + Math.random() * 14) * dpr,
+          v: (9 + Math.random() * 7) * dpr * slow,
+          d: (mode === 'storm' ? 2.2 : 1.1) * dpr,
+        });
+      } else if (mode === 'snow') {
+        for (let i = 0; i < 110; i++) parts.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: (1.2 + Math.random() * 2.2) * dpr,
+          v: (0.5 + Math.random() * 1.1) * dpr,
+          ph: Math.random() * Math.PI * 2,
+          amp: (0.3 + Math.random() * 0.6) * dpr,
+        });
+      }
+    }
+
+    function step() {
+      ctx.clearRect(0, 0, W, H);
+      if (mode === 'snow') {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        for (const p of parts) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          p.ph += 0.012; p.y += p.v; p.x += Math.sin(p.ph) * p.amp;
+          if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
+        }
+      } else {
+        ctx.strokeStyle = mode === 'storm' ? 'rgba(190,205,225,0.6)' : 'rgba(160,180,205,0.55)';
+        ctx.lineWidth = (mode === 'storm' ? 1.4 : 1.1) * Math.min(window.devicePixelRatio || 1, 2);
+        ctx.beginPath();
+        for (const p of parts) {
+          ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.d, p.y + p.l);
+          p.y += p.v; p.x -= p.d * 0.45;
+          if (p.y > H + 20) { p.y = -20; p.x = Math.random() * (W + 40); }
+        }
+        ctx.stroke();
+      }
+      raf = requestAnimationFrame(step);
+    }
+
+    function bolt() {
+      flash.animate(
+        [{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0.05 }, { opacity: 0.3 }, { opacity: 0 }],
+        { duration: 650, easing: 'ease-out' });
+      boltTimer = setTimeout(bolt, 3500 + Math.random() * 6500);
+    }
+
+    function set(kind) {
+      mode = kind;
+      cancelAnimationFrame(raf); raf = 0;
+      clearTimeout(boltTimer);
+      ctx.clearRect(0, 0, W, H);
+      if (reduced) return;
+      if (['rain', 'drizzle', 'storm', 'snow'].includes(kind)) {
+        size(); spawn();
+        raf = requestAnimationFrame(step);
+      }
+      if (kind === 'storm') boltTimer = setTimeout(bolt, 1200);
+    }
+
+    window.addEventListener('resize', () => { if (raf) { size(); spawn(); } });
+    return { set };
+  })();
 
   async function loadWeather() {
     try {
@@ -131,6 +253,8 @@
       const data = await res.json();
       renderCurrent(data.current, data.daily);
       renderForecast(data.daily);
+      if (!OVERRIDE) wxKind = kindFor(data.current.weather_code);
+      updateTheme();
     } catch (err) {
       $('heroCondText').textContent = 'Weather unavailable';
       $('forecast').innerHTML =
@@ -138,8 +262,8 @@
     }
   }
 
-  paintSky();
-  setInterval(paintSky, 5 * 60 * 1000);
+  updateTheme();
+  setInterval(updateTheme, 5 * 60 * 1000);
   loadWeather();
   setInterval(loadWeather, 30 * 60 * 1000); // refresh every 30 min
 })();
