@@ -230,6 +230,8 @@
     }
 
     function set(kind) {
+      // already running this effect — don't restart the particles
+      if (kind === mode && (raf || !['rain', 'drizzle', 'storm', 'snow'].includes(kind))) return;
       mode = kind;
       cancelAnimationFrame(raf); raf = 0;
       clearTimeout(boltTimer);
@@ -246,16 +248,27 @@
     return { set };
   })();
 
+  let lastPayload = '';
+  let hadError = false;
+
   async function loadWeather() {
     try {
       const res = await fetch(API, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      renderCurrent(data.current, data.daily);
-      renderForecast(data.daily);
+      // only touch the DOM when the data actually changed (keeps animations calm)
+      const payload = JSON.stringify([data.current, data.daily]);
+      if (payload !== lastPayload || hadError) {
+        renderCurrent(data.current, data.daily);
+        renderForecast(data.daily);
+        lastPayload = payload;
+        hadError = false;
+      }
       if (!OVERRIDE) wxKind = kindFor(data.current.weather_code);
       updateTheme();
     } catch (err) {
+      if (hadError) return; // already showing the error state
+      hadError = true;
       $('heroCondText').textContent = 'Weather unavailable';
       $('forecast').innerHTML =
         `<div class="forecast-error">Couldn’t load the forecast right now. It’ll retry automatically.</div>`;
@@ -263,7 +276,6 @@
   }
 
   updateTheme();
-  setInterval(updateTheme, 5 * 60 * 1000);
   loadWeather();
-  setInterval(loadWeather, 30 * 60 * 1000); // refresh every 30 min
+  setInterval(loadWeather, 15000); // live refresh, DOM only updates on change
 })();

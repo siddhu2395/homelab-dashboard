@@ -317,7 +317,7 @@
   window.addEventListener('online', checkLinks);
   window.addEventListener('offline', () => { setDot(netDot, false); checkSrv(); });
   checkLinks();
-  setInterval(checkLinks, 30000);
+  setInterval(checkLinks, 15000);
 
   // ---------- Clock ----------
   function tick() {
@@ -401,5 +401,5 @@
   // ---------- Boot ----------
   render();
   probeAll();
-  setInterval(probeAll, 30000);
+  setInterval(probeAll, 15000);
 })();
