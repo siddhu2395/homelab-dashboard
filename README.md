@@ -20,10 +20,18 @@ reachability status.
   included. Drop a
   real photo at `site/assets/house.jpg` and it automatically replaces the illustration;
   the photo is gitignored so it never leaves your network.
-- **Cameras** — embeds the Home Assistant security-cameras dashboard
-  (`https://homeassistant.sidwalalabs.uk/security-cameras/0`) in an iframe. Requires
-  being signed in to HA in that browser and `use_x_frame_options: false` under `http:`
-  in HA's configuration.yaml (restart HA after adding it).
+- **Day / night scene** — the sun rises low in the morning, sits high during the day,
+  and sets orange in the evening; clear nights get a moon, twinkling stars, and the
+  street lamp + porch light switch on. Preview with `?phase=morning|day|evening|night`
+  (combines with `?wx=`).
+- **Market ticker** — scrolling tape under the hero and under Cameras with live quotes
+  (CNBC public quote API, no key). VOO, AMD, VXUS, VT, NTSK always included. Refreshes
+  every 60s; hover to pause.
+- **Cameras** — embeds the HA security-cameras view through the bundled `camproxy`
+  container (port 8086), which reverse-proxies HA on the same host and strips the
+  `X-Frame-Options` header, so no HA config change is needed. Sign in once inside the
+  frame on first use (the proxy is a separate origin from HA, so it has its own login
+  session).
 - **Live weather theme** — the hero matches current conditions *and* time of day:
   animated rain and snow (canvas particles), drifting clouds, fog banks, lightning
   flashes for thunderstorms, a sun glow on clear days, and matching sky palettes for

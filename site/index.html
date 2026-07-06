@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -39,6 +39,8 @@
   <div class="hero-sky" id="heroSky" aria-hidden="true"></div>
   <div class="sky-fx" aria-hidden="true">
     <div class="sun" id="sunGlow"></div>
+    <div class="moon"></div>
+    <div class="stars" id="stars"></div>
     <div class="cloud c1"></div>
     <div class="cloud c2"></div>
     <div class="cloud c3"></div>
@@ -228,7 +230,7 @@
         <circle cx="468" cy="424" r="2.6" fill="#e8c66a"/>
         <rect x="428" y="356" width="52" height="18" rx="4" fill="#2f3a47"/>
         <text x="454" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#fff">241</text>
-        <circle cx="421" cy="398" r="6.5" fill="#ffd77a" opacity="0.35"/>
+        <circle class="porch-glow" cx="421" cy="398" r="11" fill="#ffd77a"/>
         <circle cx="421" cy="398" r="2.8" fill="#ffd77a"/>
         <rect x="488" y="448" width="14" height="14" rx="2" fill="#8a5a3b"/>
         <ellipse cx="495" cy="442" rx="10" ry="8" fill="url(#gTree)"/>
@@ -255,6 +257,11 @@
 
         <!-- street lamp + tree -->
         <g>
+          <g class="lamp-glow">
+            <circle cx="31" cy="360" r="26" fill="#ffe9a8" opacity="0.4"/>
+            <path d="M20 372 L-4 505 L66 505 L42 372 Z" fill="#ffe9a8" opacity="0.16"/>
+            <ellipse cx="31" cy="505" rx="48" ry="8" fill="#ffe9a8" opacity="0.25"/>
+          </g>
           <rect x="28" y="368" width="7" height="137" rx="3.5" fill="#4a4f58"/>
           <circle cx="31" cy="360" r="10" fill="#f6e9bd" stroke="#4a4f58" stroke-width="3"/>
         </g>
@@ -327,6 +334,11 @@
   <div class="hero-fade" aria-hidden="true"></div>
 </header>
 
+<!-- ============ Market ticker ============ -->
+<div class="ticker-tape" aria-label="Today's market tickers">
+  <div class="ticker-track"><span class="tk">Loading market data…</span></div>
+</div>
+
 <!-- ============ Cameras ============ -->
 <section class="section cameras" id="cameras">
   <div class="wrap">
@@ -337,16 +349,20 @@
       </p>
     </div>
     <div class="cam-frame reveal">
-      <iframe id="camFrame" src="https://homeassistant.sidwalalabs.uk/security-cameras/0"
+      <iframe id="camFrame" src="http://sidwalaub01.sidwalalabs.uk:8086/security-cameras/0"
         title="Security cameras" allow="fullscreen" loading="lazy"></iframe>
     </div>
     <p class="cam-hint reveal">
-      Feed not showing? Sign in to Home Assistant once in this browser, and make sure
-      <code>use_x_frame_options: false</code> is set under <code>http:</code> in HA's
-      configuration.yaml so it can be embedded.
+      Cameras stream through the dashboard's bundled proxy on port 8086, which strips
+      Home Assistant's frame-blocking header. The first time, sign in to HA inside the
+      frame once — it stays signed in after that.
     </p>
   </div>
 </section>
+
+<div class="ticker-tape" aria-label="Today's market tickers">
+  <div class="ticker-track"><span class="tk">Loading market data…</span></div>
+</div>
 
 <!-- ============ Services ============ -->
 <section class="section services" id="services">
@@ -434,7 +450,8 @@
   </div>
 </div>
 
-<script src="js/weather.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/weather.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/ticker.js?v=7"></script>
 </body>
 </html>

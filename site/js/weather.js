@@ -14,7 +14,9 @@
     '&timezone=America%2FNew_York&forecast_days=7';
 
   const KINDS = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
-  const OVERRIDE = new URLSearchParams(location.search).get('wx');
+  const PARAMS = new URLSearchParams(location.search);
+  const OVERRIDE = PARAMS.get('wx');
+  const PHASE_OVERRIDE = PARAMS.get('phase'); // morning | day | evening | night
 
   // ---- WMO weather code -> theme kind ----
   function kindFor(code) {
@@ -131,6 +133,7 @@
   let wxKind = OVERRIDE && KINDS.includes(OVERRIDE) ? OVERRIDE : 'clear';
 
   function phase() {
+    if (PHASE_OVERRIDE) return PHASE_OVERRIDE;
     const h = new Date().getHours();
     if (h >= 5 && h < 10) return 'morning';
     if (h >= 10 && h < 17) return 'day';
@@ -155,6 +158,7 @@
     const ph = phase();
     const night = ph === 'night';
     document.body.dataset.weather = wxKind;
+    document.body.dataset.phase = ph;
     $('heroSky').className = ('hero-sky ' + skyClass(wxKind, ph)).trim();
     const hero = document.querySelector('.hero');
     hero.classList.toggle('night', night); // dims the render, hides the sun
@@ -274,6 +278,21 @@
         `<div class="forecast-error">Couldn’t load the forecast right now. It’ll retry automatically.</div>`;
     }
   }
+
+  // scatter twinkling stars across the upper sky (visible on clear nights)
+  (() => {
+    const wrap = $('stars');
+    if (!wrap) return;
+    let html = '';
+    for (let i = 0; i < 44; i++) {
+      const size = (1.2 + Math.random() * 1.6).toFixed(1);
+      html += `<span class="star" style="left:${(Math.random() * 100).toFixed(1)}%;` +
+        `top:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;` +
+        `animation-delay:${(Math.random() * 4).toFixed(1)}s;` +
+        `animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s"></span>`;
+    }
+    wrap.innerHTML = html;
+  })();
 
   updateTheme();
   loadWeather();

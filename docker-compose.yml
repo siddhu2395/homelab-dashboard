@@ -7,3 +7,13 @@ services:
       - "8085:80"
     volumes:
       - ./site:/usr/share/nginx/html:ro
+
+  # Strips Home Assistant's X-Frame-Options header so the Cameras iframe works.
+  camproxy:
+    image: nginx:alpine
+    container_name: dashboard-camproxy
+    restart: unless-stopped
+    ports:
+      - "8086:80"
+    volumes:
+      - ./proxy/ha-frame.conf:/etc/nginx/conf.d/default.conf:ro
