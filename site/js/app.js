@@ -272,6 +272,19 @@
       `${hm}<span class="ampm">${ap || ''}</span>`;
     document.getElementById('heroDate').textContent =
       now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    // India (IST) with a day/night cue
+    const istTime = now.toLocaleTimeString('en-US',
+      { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+    const istHour = parseInt(new Intl.DateTimeFormat('en-US',
+      { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(now), 10);
+    const istDay = now.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' });
+    const localDay = now.toLocaleDateString('en-US', { weekday: 'short' });
+    const daytime = istHour >= 6 && istHour < 18;
+    const india = document.getElementById('indiaTime');
+    india.className = 'india-time ' + (daytime ? 'ist-day' : 'ist-night');
+    india.innerHTML = `${daytime ? '☀️' : '🌙'} India · <strong>${istTime}</strong>` +
+      (istDay !== localDay ? ` ${istDay}` : '');
   }
   tick(); setInterval(tick, 5000);
 
@@ -307,8 +320,9 @@
       apply();
     });
     document.querySelector('.hero').addEventListener('pointerleave', () => { rx = ry = 0; apply(); });
+    const narrow = window.matchMedia('(max-width: 900px)');
     window.addEventListener('scroll', () => {
-      py = Math.min(window.scrollY * 0.18, 140);
+      py = narrow.matches ? 0 : Math.min(window.scrollY * 0.12, 60);
       apply();
     }, { passive: true });
   }

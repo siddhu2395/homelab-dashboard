@@ -185,7 +185,23 @@ body[data-weather="storm"] .house-art { filter: brightness(0.8) saturate(0.8); }
   font-variant-numeric: tabular-nums;
 }
 .hero-clock .ampm { font-size: 0.45em; font-weight: 500; color: var(--text-dim); margin-left: 2px; }
-.hero-date { margin: 8px 0 26px; font-size: 16px; color: var(--text-dim); }
+.hero-date { margin: 8px 0 12px; font-size: 16px; color: var(--text-dim); }
+.india-time {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 0 0 22px; padding: 7px 14px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+  transition: background 1s, color 1s;
+}
+.india-time.ist-day {
+  background: linear-gradient(180deg, #ffedb0 0%, #ffd970 100%);
+  color: #5a4610;
+}
+.india-time.ist-night {
+  background: linear-gradient(180deg, #1b2440 0%, #2e3c66 100%);
+  color: #dfe6ff;
+}
+.india-time strong { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero.lite .hero-clock .ampm, .hero.lite .hero-date { color: rgba(245,245,247,0.65); }
 .hero-eyebrow {
   font-size: 14px; font-weight: 600; letter-spacing: 0.02em;

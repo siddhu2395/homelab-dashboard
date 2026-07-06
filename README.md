@@ -14,7 +14,10 @@ reachability status.
 - **House hero** — dashboard clock (time + date) above an illustrated render of the
   241 Edwin Rd townhome row. 241 is the first unit on the street and gets its own
   character: warm lit windows, bay window, red front door, stone base, porch light,
-  flag, planter, and a "241" plaque. Pointer tilt and scroll parallax included. Drop a
+  flag, planter, and a "241" plaque — plus a Tesla Model Y and Hyundai Santa Fe on the
+  two-car driveway. An India-time pill under the clock flips between sun/day and
+  moon/night styling so IST is readable at a glance. Pointer tilt and scroll parallax
+  included. Drop a
   real photo at `site/assets/house.jpg` and it automatically replaces the illustration;
   the photo is gitignored so it never leaves your network.
 - **Cameras** — embeds the Home Assistant security-cameras dashboard
