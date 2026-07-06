@@ -110,21 +110,21 @@
   }
 
   function renderForecast(daily) {
-    const cards = daily.time.map((iso, i) => {
+    const rows = daily.time.map((iso, i) => {
       const date = new Date(iso + 'T12:00:00');
       const d = describe(daily.weather_code[i]);
       const precip = daily.precipitation_probability_max[i] ?? 0;
       return `
-        <div class="day-card${i === 0 ? ' today' : ''}" style="animation-delay:${i * 60}ms">
-          <div class="day-name">${i === 0 ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-          <div class="day-date">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
-          <div class="day-icon" title="${d.label}">${icon(d.icon)}</div>
-          <div class="day-hi">${Math.round(daily.temperature_2m_max[i])}°</div>
-          <div class="day-lo">${Math.round(daily.temperature_2m_min[i])}°</div>
-          <div class="day-precip${precip >= 20 ? '' : ' dry'}">💧 ${precip}%</div>
+        <div class="fc-row${i === 0 ? ' today' : ''}" style="animation-delay:${i * 60}ms">
+          <span class="fc-day">${i === 0 ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+          <span class="fc-icon" title="${d.label}">${icon(d.icon)}</span>
+          <span class="fc-precip">${precip >= 20 ? `💧${precip}%` : ''}</span>
+          <span class="fc-lo">${Math.round(daily.temperature_2m_min[i])}°</span>
+          <span class="fc-hi">${Math.round(daily.temperature_2m_max[i])}°</span>
         </div>`;
     });
-    $('forecast').innerHTML = cards.join('');
+    $('forecast').innerHTML =
+      `<div class="fc-head">This week in Frederick</div>` + rows.join('');
   }
 
   // ==================== Weather theme ====================

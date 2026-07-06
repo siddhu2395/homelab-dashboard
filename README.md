@@ -6,8 +6,11 @@ reachability status.
 
 ## Features
 
-- **Weather** — current conditions + 7-day forecast for Frederick, MD 21702 via
-  [Open-Meteo](https://open-meteo.com/) (free, no API key). Refreshes every 30 minutes.
+- **Weather** — everything lives in the hero: current conditions and the
+  feels-like/humidity/wind/sunrise/sunset pills on the left, a frosted-glass 7-day
+  forecast panel on the right. Data from [Open-Meteo](https://open-meteo.com/)
+  (free, no API key), refreshed every 30 minutes. When editing css/js, bump the
+  `?v=` query on the asset links in index.html so browsers pick up the new files.
 - **House hero** — dashboard clock (time + date) above an illustrated render of the
   241 Edwin Rd townhome row. 241 is the first unit on the street and gets its own
   character: warm lit windows, bay window, red front door, stone base, porch light,
