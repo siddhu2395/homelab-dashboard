@@ -3,16 +3,28 @@
   'use strict';
   const STORE_KEY = 'sidwala-homelab-v2'; // same key as v2 so saved services carry over
 
+  // ---- Official service logos (dashboard-icons CDN) ----
+  const ICONS_CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/';
+  const LOGOS = {
+    'unifi-gw':   ICONS_CDN + 'unifi.png',
+    'unifi-prot': ICONS_CDN + 'unifi-protect.png',
+    'ha':         ICONS_CDN + 'home-assistant.png',
+    'homebridge': ICONS_CDN + 'homebridge.png',
+    'plex':       ICONS_CDN + 'plex.png',
+    'portainer':  ICONS_CDN + 'portainer.png',
+    'uptime':     ICONS_CDN + 'uptime-kuma.png',
+  };
+
   // ---- Default services ----
   const DEFAULTS = [
-    { id: 'unifi-gw',   name: 'UniFi Gateway',   icon: '📡', url: 'https://192.168.1.1',                                    desc: 'UDM Pro · network controller', group: 'Network',    check: 'off'  },
-    { id: 'unifi-prot', name: 'UniFi Protect',   icon: '🎥', url: 'https://192.168.1.1/protect',                            desc: 'Cameras & doorbell',           group: 'Network',    check: 'off'  },
-    { id: 'ha',         name: 'Home Assistant',  icon: '🏡', url: 'https://homeassistant.sidwalalabs.uk/home/overview',     desc: 'Smart home hub',               group: 'Smart Home', check: 'auto' },
-    { id: 'homebridge', name: 'Homebridge',      icon: '🌉', url: 'https://homebridge.sidwalalabs.uk/login',                desc: 'HomeKit bridge',               group: 'Smart Home', check: 'auto' },
-    { id: 'plex',       name: 'Plex',            icon: '🎬', url: 'https://plex.sidwalalabs.uk/web/index.html#!/',          desc: 'Media server',                 group: 'Media',      check: 'auto' },
-    { id: 'portainer',  name: 'Portainer',       icon: '🐳', url: 'https://portainer.sidwalalabs.uk/#!/3/docker/dashboard', desc: 'Docker management',            group: 'Apps',       check: 'auto' },
-    { id: 'uptime',     name: 'Uptime Kuma',     icon: '📈', url: 'https://uptime.sidwalalabs.uk/dashboard',                desc: 'Service monitoring & alerts',  group: 'Apps',       check: 'auto' },
-    { id: 'planner',    name: 'Sidwala Planner', icon: '🏠', url: 'http://192.168.1.50:3000',                               desc: 'Household tasks · Mac Mini',   group: 'Apps',       check: 'auto' }
+    { id: 'unifi-gw',   name: 'UniFi Gateway',   icon: LOGOS['unifi-gw'],   url: 'https://192.168.1.1',                                    desc: 'UDM Pro · network controller', group: 'Network',    check: 'off'  },
+    { id: 'unifi-prot', name: 'UniFi Protect',   icon: LOGOS['unifi-prot'], url: 'https://192.168.1.1/protect',                            desc: 'Cameras & doorbell',           group: 'Network',    check: 'off'  },
+    { id: 'ha',         name: 'Home Assistant',  icon: LOGOS['ha'],         url: 'https://homeassistant.sidwalalabs.uk/home/overview',     desc: 'Smart home hub',               group: 'Smart Home', check: 'auto' },
+    { id: 'homebridge', name: 'Homebridge',      icon: LOGOS['homebridge'], url: 'https://homebridge.sidwalalabs.uk/login',                desc: 'HomeKit bridge',               group: 'Smart Home', check: 'auto' },
+    { id: 'plex',       name: 'Plex',            icon: LOGOS['plex'],       url: 'https://plex.sidwalalabs.uk/web/index.html#!/',          desc: 'Media server',                 group: 'Media',      check: 'auto' },
+    { id: 'portainer',  name: 'Portainer',       icon: LOGOS['portainer'],  url: 'https://portainer.sidwalalabs.uk/#!/3/docker/dashboard', desc: 'Docker management',            group: 'Apps',       check: 'auto' },
+    { id: 'uptime',     name: 'Uptime Kuma',     icon: LOGOS['uptime'],     url: 'https://uptime.sidwalalabs.uk/dashboard',                desc: 'Service monitoring & alerts',  group: 'Apps',       check: 'auto' },
+    { id: 'planner',    name: 'Sidwala Planner', icon: '🏠',                url: 'http://192.168.1.50:3000',                               desc: 'Household tasks · Mac Mini',   group: 'Apps',       check: 'auto' }
   ];
   const GROUP_ORDER = ['Smart Home', 'Network', 'Media', 'Apps', 'AI', 'Storage', 'Infrastructure'];
 
@@ -26,7 +38,13 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+        if (Array.isArray(parsed) && parsed.length) {
+          // migrate old emoji icons to official logos for known services
+          for (const s of parsed) {
+            if (LOGOS[s.id] && !/^https?:\/\//i.test(s.icon || '')) s.icon = LOGOS[s.id];
+          }
+          return parsed;
+        }
       }
     } catch (e) { /* fall through to defaults */ }
     return JSON.parse(JSON.stringify(DEFAULTS));
@@ -74,12 +92,19 @@
     applyStatuses();
   }
 
+  function iconHtml(icon) {
+    if (/^https?:\/\//i.test(icon || '')) {
+      return `<img src="${esc(icon)}" alt="" loading="lazy" onerror="this.outerHTML='·'">`;
+    }
+    return esc(icon || '·');
+  }
+
   function cardHtml(s) {
     const st = statuses[s.id] || (s.check === 'off' ? 'nocheck' : 'checking');
     return `
       <a class="card" href="${esc(s.url)}" target="_blank" rel="noopener" data-id="${esc(s.id)}">
         <div class="top">
-          <div class="icon">${esc(s.icon || '·')}</div>
+          <div class="icon">${iconHtml(s.icon)}</div>
           <div>
             <div class="name">${esc(s.name)}</div>
             <div class="desc">${esc(s.desc || '')}</div>
@@ -262,33 +287,37 @@
     }
   });
 
-  // ---------- Connectivity (nav) ----------
+  // ---------- Connectivity tiles (nav) ----------
   const netDot = document.getElementById('netDot');
-  const netText = document.getElementById('netText');
-  function setNet(ok) {
-    netDot.className = 'net-dot ' + (ok ? 'up' : 'down');
-    netText.textContent = ok ? 'Online' : 'Offline';
-  }
-  async function checkNet() {
-    if (!navigator.onLine) { setNet(false); return; }
+  const srvDot = document.getElementById('srvDot');
+  const setDot = (el, ok) => { el.className = 'net-dot ' + (ok ? 'up' : 'down'); };
+
+  async function probeUrl(url, opts = {}) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 5000);
     try {
-      // no-cors probe: resolves whenever the network round-trip succeeds
-      await fetch('https://www.gstatic.com/generate_204', {
-        mode: 'no-cors', cache: 'no-store', signal: ctrl.signal,
-      });
-      setNet(true);
+      await fetch(url, { cache: 'no-store', signal: ctrl.signal, ...opts });
+      return true;
     } catch {
-      setNet(false);
+      return false;
     } finally {
       clearTimeout(t);
     }
   }
-  window.addEventListener('online', checkNet);
-  window.addEventListener('offline', () => setNet(false));
-  checkNet();
-  setInterval(checkNet, 30000);
+  async function checkNet() {
+    if (!navigator.onLine) { setDot(netDot, false); return; }
+    // no-cors probe: resolves whenever the network round-trip succeeds
+    setDot(netDot, await probeUrl('https://www.gstatic.com/generate_204', { mode: 'no-cors' }));
+  }
+  async function checkSrv() {
+    // same-origin probe: this browser -> the web server hosting the dashboard
+    setDot(srvDot, await probeUrl('css/style.css?ping=' + Date.now(), { method: 'HEAD' }));
+  }
+  function checkLinks() { checkNet(); checkSrv(); }
+  window.addEventListener('online', checkLinks);
+  window.addEventListener('offline', () => { setDot(netDot, false); checkSrv(); });
+  checkLinks();
+  setInterval(checkLinks, 30000);
 
   // ---------- Clock ----------
   function tick() {

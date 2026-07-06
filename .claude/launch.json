@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd /private/tmp/claude-501/-Volumes-Personal-Drive-Agentic-workflow/785d2a10-2af6-4aa5-841b-ecfed5c6219f/scratchpad/site && exec python3 -m http.server 8090"],
+      "port": 8090
+    }
+  ]
+}
