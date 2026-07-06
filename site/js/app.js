@@ -262,11 +262,38 @@
     }
   });
 
+  // ---------- Connectivity (nav) ----------
+  const netDot = document.getElementById('netDot');
+  const netText = document.getElementById('netText');
+  function setNet(ok) {
+    netDot.className = 'net-dot ' + (ok ? 'up' : 'down');
+    netText.textContent = ok ? 'Online' : 'Offline';
+  }
+  async function checkNet() {
+    if (!navigator.onLine) { setNet(false); return; }
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      // no-cors probe: resolves whenever the network round-trip succeeds
+      await fetch('https://www.gstatic.com/generate_204', {
+        mode: 'no-cors', cache: 'no-store', signal: ctrl.signal,
+      });
+      setNet(true);
+    } catch {
+      setNet(false);
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  window.addEventListener('online', checkNet);
+  window.addEventListener('offline', () => setNet(false));
+  checkNet();
+  setInterval(checkNet, 30000);
+
   // ---------- Clock ----------
   function tick() {
     const now = new Date();
     const t = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    document.getElementById('clock').textContent = t;
     const [hm, ap] = t.split(' ');
     document.getElementById('heroClock').innerHTML =
       `${hm}<span class="ampm">${ap || ''}</span>`;
