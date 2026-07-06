@@ -24,14 +24,9 @@ reachability status.
   and sets orange in the evening; clear nights get a moon, twinkling stars, and the
   street lamp + porch light switch on. Preview with `?phase=morning|day|evening|night`
   (combines with `?wx=`).
-- **Market ticker** — scrolling tape under the hero and under Cameras with live quotes
-  (CNBC public quote API, no key). VOO, AMD, VXUS, VT, NTSK always included. Refreshes
-  every 60s; hover to pause.
-- **Cameras** — embeds the HA security-cameras view through the bundled `camproxy`
-  container (port 8086), which reverse-proxies HA on the same host and strips the
-  `X-Frame-Options` header, so no HA config change is needed. Sign in once inside the
-  frame on first use (the proxy is a separate origin from HA, so it has its own login
-  session).
+- **Market ticker** — scrolling tape under the hero with live quotes (CNBC public
+  quote API, no key). VOO, AMD, VXUS, VT, NTSK always included. Refreshes every 60s;
+  hover to pause.
 - **Live weather theme** — the hero matches current conditions *and* time of day:
   animated rain and snow (canvas particles), drifting clouds, fog banks, lightning
   flashes for thunderstorms, a sun glow on clear days, and matching sky palettes for
