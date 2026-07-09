@@ -295,7 +295,8 @@
     const force = new URLSearchParams(location.search).has('welcome');
     if (overlay && !reduced && (force || !sessionStorage.getItem(WELCOME_KEY))) {
       sessionStorage.setItem(WELCOME_KEY, '1');
-      document.getElementById('welcomeFrame').src = 'assets/welcome.html';
+      const frame = document.getElementById('welcomeFrame');
+      frame.src = 'assets/welcome.html';
       overlay.hidden = false;
       let gone = false;
       const dismiss = () => {

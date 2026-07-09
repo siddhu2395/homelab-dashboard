@@ -48,7 +48,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .welcome-overlay.done { opacity: 0; pointer-events: none; }
 .welcome-overlay iframe {
-  width: 100%; height: 100%; border: 0; display: block;
+  width: 100%; border: 0; display: block;
+  /* 120px taller than the overlay: pushes the bundled player's control bar
+     (an in-flow div at the bottom of its page) below the visible edge */
+  height: calc(100% + 120px);
+  pointer-events: none; /* splash is watch-only: no pause/scrub/download */
 }
 .welcome-skip {
   position: absolute; right: 22px; bottom: 76px;
