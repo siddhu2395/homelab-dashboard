@@ -287,6 +287,30 @@
     }
   });
 
+  // ---------- Welcome animation (once per session; ?welcome replays) ----------
+  {
+    const overlay = document.getElementById('welcome');
+    const WELCOME_KEY = 'sidwala-welcomed';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const force = new URLSearchParams(location.search).has('welcome');
+    if (overlay && !reduced && (force || !sessionStorage.getItem(WELCOME_KEY))) {
+      sessionStorage.setItem(WELCOME_KEY, '1');
+      document.getElementById('welcomeFrame').src = 'assets/welcome.html';
+      overlay.hidden = false;
+      let gone = false;
+      const dismiss = () => {
+        if (gone) return;
+        gone = true;
+        overlay.classList.add('done');
+        setTimeout(() => overlay.remove(), 1000); // stops the iframe too
+      };
+      setTimeout(dismiss, 11000); // the animation runs ~10s
+      overlay.addEventListener('click', dismiss);
+    } else if (overlay) {
+      overlay.remove();
+    }
+  }
+
   // ---------- Connectivity tiles (nav) ----------
   const netDot = document.getElementById('netDot');
   const srvDot = document.getElementById('srvDot');

@@ -10,9 +10,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
+
+<!-- Welcome animation (plays once per session; click to skip) -->
+<div id="welcome" class="welcome-overlay" hidden>
+  <iframe id="welcomeFrame" title="Sidwala Labs welcome animation"></iframe>
+  <button id="welcomeSkip" class="welcome-skip">Skip ›</button>
+</div>
 
 <nav class="nav" id="nav">
   <div class="nav-inner">
@@ -424,8 +430,8 @@
   </div>
 </div>
 
-<script src="js/weather.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/ticker.js?v=8"></script>
+<script src="js/weather.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
+<script src="js/ticker.js?v=9"></script>
 </body>
 </html>

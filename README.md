@@ -77,3 +77,11 @@ cd ~/homelab-dashboard && git pull   # nginx serves the files live; no restart n
   to *off*.
 - Weather is fetched client-side from `api.open-meteo.com`, so browsers need internet
   access; the server itself doesn't.
+
+## Welcome animation
+
+`site/assets/welcome.html` (the "Sidwala Labs Welcome" design) plays full-screen for
+~10 seconds on the first visit of each browser session, then fades into the dashboard.
+Click anywhere or hit Skip to dismiss early; append `?welcome` to replay it. Skipped
+automatically under `prefers-reduced-motion`. To update it, replace that file with a
+new export.
